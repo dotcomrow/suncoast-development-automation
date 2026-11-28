@@ -9,8 +9,8 @@ AI agents author a release manifest for an intentional release, separate from or
 1. Run repository-specific tests and build gates.
 2. Check out the exact revision with complete tag history. Run the prepare action with the appropriate tag namespace and known initial baseline. Build/publish the immutable version and commit tags alongside the required existing latest tag. Never let preview or older concurrent builds replace production latest.
 3. Complete the repository's existing production deployment. The caller must verify the actual revision and, for containers, actual running image digest and readiness. For web/package releases, use the appropriate production availability check.
-4. Only then construct trusted deployment evidence from the verifier and use the finalize action. This writes release notes and an internal Directus changelog payload; by default it creates no release. Explicitly opt in to GitHub release publication once the pilot is verified. A retry at the same source revision reuses the version tag.
-5. A CMS publisher must idempotently persist the generated public payload through the approved internal integration. That adapter and SSR binding are not yet installed. Never expose source_key or the raw plan/evidence in public responses.
+4. Only then construct trusted deployment evidence from the verifier and use the finalize action. This writes release notes and an internal changelog payload; by default it creates no release. Explicitly opt in to GitHub release publication once the pilot is verified. A retry at the same source revision reuses the version tag.
+5. The optional publish-changelog action projects explicitly public verified releases into the organization JSON feed without a database. See [public changelog](docs/changelog-feed.md). The live publisher credential and SSR binding are not yet configured. Never expose source_key or the raw plan/evidence in public responses.
 
 ## Local usage
 

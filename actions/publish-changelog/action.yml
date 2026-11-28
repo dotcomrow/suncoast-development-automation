@@ -1,0 +1,23 @@
+name: Publish public changelog
+description: Append an explicitly public verified production release to the organization feed
+inputs:
+  plan:
+    description: Trusted release plan file
+    required: true
+  evidence:
+    description: Trusted production verification evidence file
+    required: true
+  production-branch:
+    description: Authorized production branch
+    default: prod
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        PLAN: ${{ inputs.plan }}
+        EVIDENCE: ${{ inputs.evidence }}
+        SUNCOAST_PRODUCTION_BRANCH: ${{ inputs.production-branch }}
+      run: |
+        set -euo pipefail
+        node "$GITHUB_ACTION_PATH/../../scripts/changelog-feed.mjs" publish --plan "$PLAN" --evidence "$EVIDENCE"
