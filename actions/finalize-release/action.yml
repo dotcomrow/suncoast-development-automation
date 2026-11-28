@@ -1,0 +1,40 @@
+name: Finalize Suncoast release
+description: Require verified production evidence and generate publication payload
+inputs:
+  plan:
+    description: Prepared release plan
+    required: true
+  evidence:
+    description: Trusted production verifier output
+    required: true
+  notes:
+    description: Release notes output
+    default: release-notes.md
+  changelog:
+    description: Internal changelog import payload output
+    default: changelog-payload.json
+  publish-github:
+    description: Explicitly create or verify a GitHub release
+    default: 'false'
+  production-branch:
+    description: Authorized production branch
+    default: prod
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        PLAN: ${{ inputs.plan }}
+        EVIDENCE: ${{ inputs.evidence }}
+        NOTES: ${{ inputs.notes }}
+        CHANGELOG: ${{ inputs.changelog }}
+        PUBLISH: ${{ inputs.publish-github }}
+        SUNCOAST_PRODUCTION_BRANCH: ${{ inputs.production-branch }}
+      run: |
+        set -euo pipefail
+        case "$PUBLISH" in
+          true) mode=publish-github ;;
+          false) mode=finalize ;;
+          *) echo "Invalid publish-github input" >&2; exit 1 ;;
+        esac
+        node "$GITHUB_ACTION_PATH/../../scripts/release.mjs" "$mode" --plan "$PLAN" --evidence "$EVIDENCE" --notes "$NOTES" --changelog "$CHANGELOG"

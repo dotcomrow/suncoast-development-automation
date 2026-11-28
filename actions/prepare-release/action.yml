@@ -1,0 +1,41 @@
+name: Prepare Suncoast release
+description: Validate explicit release metadata and calculate stable version from caller git tags
+inputs:
+  metadata:
+    description: Release manifest path relative to caller checkout
+    required: true
+  output:
+    description: Plan JSON output path
+    default: release-plan.json
+  prefix:
+    description: Stable tag namespace
+    default: v
+  baseline:
+    description: Initial semantic version before the first release
+    default: 0.0.0
+outputs:
+  version:
+    value: ${{ steps.plan.outputs.version }}
+    description: Planned semantic version
+  tag:
+    value: ${{ steps.plan.outputs.tag }}
+    description: Planned git tag
+  source_sha:
+    value: ${{ steps.plan.outputs.source_sha }}
+    description: Exact source revision
+  public:
+    value: ${{ steps.plan.outputs.public }}
+    description: Public changelog eligibility
+runs:
+  using: composite
+  steps:
+    - id: plan
+      shell: bash
+      env:
+        METADATA: ${{ inputs.metadata }}
+        OUTPUT: ${{ inputs.output }}
+        PREFIX: ${{ inputs.prefix }}
+        BASELINE: ${{ inputs.baseline }}
+      run: |
+        set -euo pipefail
+        node "$GITHUB_ACTION_PATH/../../scripts/release.mjs" prepare --metadata "$METADATA" --output "$OUTPUT" --prefix "$PREFIX" --baseline "$BASELINE"

@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Suncoast release metadata v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "public",
+    "release_type"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "public": {
+      "type": "boolean"
+    },
+    "release_type": {
+      "enum": [
+        "major",
+        "minor",
+        "patch"
+      ]
+    },
+    "product_key": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "maxLength": 80
+    },
+    "product_label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000
+    },
+    "changes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type_key",
+          "title"
+        ],
+        "properties": {
+          "type_key": {
+            "enum": [
+              "feature",
+              "improvement",
+              "fix",
+              "security",
+              "performance",
+              "breaking",
+              "other"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1500
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "public": {
+            "const": true
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "product_key",
+          "product_label",
+          "title",
+          "summary",
+          "changes"
+        ]
+      }
+    }
+  ]
+}

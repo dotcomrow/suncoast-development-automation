@@ -1,0 +1,15 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { makePlan, nextVersion, validateMetadata, verifyEvidence, makeOutputs } from '../scripts/release.mjs';
+const sha='a'.repeat(40);
+const metadata={schema_version:1,public:true,release_type:'minor',product_key:'example',product_label:'Example',title:'Faster search',summary:'Search results appear more quickly.',changes:[{type_key:'performance',title:'Faster results'}]};
+const plan=()=>makePlan({metadata,tags:['v1.9.0','v1.10.0','v2.0.0-rc.1','shell-build-2026'],sha,repository:'dotcomrow/example'});
+const evidence=()=>({environment:'production',verified:true,source_sha:sha,available_at:'2026-01-01T00:00:00Z',artifact_kind:'container',artifact_digest:'sha256:'+'b'.repeat(64),verification_reference:'example-only'});
+test('stable semantic tags are numerically ordered and isolated by prefix',()=>{assert.equal(plan().version,'1.11.0');assert.equal(nextVersion(['shell-contract-v2.9.3'],'shell-contract-v','patch'),'2.9.4');});
+test('baseline and bumps',()=>{assert.equal(nextVersion([],'v','minor','0.0.0'),'0.1.0');assert.equal(nextVersion(['v1.9.8'],'v','major'),'2.0.0');assert.equal(nextVersion(['v1.9.8'],'v','patch'),'1.9.9');});
+test('retry on the same source revision reuses its tag',()=>{assert.equal(nextVersion(['v1.2.0'],'v','minor','0.0.0',['v1.2.0']),'1.2.0');assert.throws(()=>nextVersion(['v1.2.0','v1.3.0'],'v','minor','0.0.0',['v1.2.0','v1.3.0']));});
+test('invalid or incomplete metadata fails closed',()=>{assert.throws(()=>validateMetadata({schema_version:1,public:true,release_type:'minor'}));assert.throws(()=>validateMetadata({...metadata,raw_private_commits:[]}));assert.throws(()=>validateMetadata({...metadata,changes:[{type_key:'unknown',title:'x'}]}));});
+test('reject preview, unverified, mismatched revision, missing digest',()=>{for(const overrides of [{environment:'preview'},{verified:false},{source_sha:'c'.repeat(40)},{artifact_digest:undefined}]) assert.throws(()=>verifyEvidence(plan(),{...evidence(),...overrides}));});
+test('public payload stable across retries; private source identity excluded from notes',()=>{const p=plan(),a=makeOutputs(p,evidence()),b=makeOutputs(p,evidence());assert.deepEqual(a,b);assert.equal(a.changelog.entry.status,'published');assert.equal(a.changelog.entry.version,'1.11.0');assert.equal(a.changelog.changes[0].sort,10);assert.ok(!a.release_notes.includes('dotcomrow/example'));assert.ok(!a.release_notes.includes(sha));});
+test('internal release has no public payload or sensitive notes',()=>{const p=makePlan({metadata:{schema_version:1,public:false,release_type:'patch',title:'Internal detail'},tags:[],sha,repository:'dotcomrow/example'});const r=makeOutputs(p,evidence());assert.equal(r.changelog,null);assert.ok(!r.release_notes.includes('Internal detail'));});
+test('reject tampered plan',()=>{assert.throws(()=>makeOutputs({...plan(),tag:'v9.9.9'},evidence()));});
