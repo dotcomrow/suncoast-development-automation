@@ -33,3 +33,9 @@ No new application, database or secret provider is needed for the core tooling. 
 ## Security / rollout
 
 See [secrets migration policy](standards/secrets.md). Repository-local AGENTS.md remains authoritative for local conventions. The shared rules in [dotcomrow/.github](https://github.com/dotcomrow/.github/blob/main/AGENTS.md) supplement—not replace—those instructions. Subscriber access is a separate authorization workstream. No secrets are committed here.
+
+## License
+
+Original work in this repository is licensed under the
+[GNU Affero General Public License, version 3 only](LICENSE) (`AGPL-3.0-only`).
+Third-party materials and files with separate license notices retain their own terms.
